@@ -7,7 +7,7 @@
 <title>Wardrobe</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f3ee;--card:#fffefb;--text:#1f2b24;--accent:#2f4a3a;--on:#fff;--line:color-mix(in srgb,var(--text) 14%,transparent)}
+:root{--bg:#14231c;--card:#293b31;--text:#eef1e8;--accent:#b9cca0;--on:#000;--line:color-mix(in srgb,var(--text) 14%,transparent)}
 *{box-sizing:border-box;margin:0;scrollbar-width:none}
 ::-webkit-scrollbar{display:none}
 html{touch-action:pan-x pan-y}
@@ -38,6 +38,7 @@ button.main{text-decoration:none;background:var(--accent);color:var(--on);border
 .dots button.on{outline:2px solid var(--text);outline-offset:3px}
 details{border-top:1px solid var(--line);padding:18px 0}
 summary{cursor:pointer;font:500 1.4rem 'Cormorant Garamond',Georgia,serif}
+nav[hidden]{display:none!important}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:32px;padding:12px 8px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 nav button{text-decoration:none;opacity:.5}
 nav button.on{opacity:1;text-decoration:underline}
@@ -49,6 +50,27 @@ main,dialog{text-align:center}
 select,input,textarea{text-align:center;text-align-last:center}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;padding:0;margin-right:8px;border:1px solid color-mix(in srgb,var(--text) 40%,transparent);border-radius:50%;vertical-align:-5px;cursor:pointer;transition:background .15s,box-shadow .15s}
 input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 4px var(--card)}
+
+/* luxury glass */
+body{background:radial-gradient(90% 55% at 80% 0%,color-mix(in srgb,var(--accent) 24%,transparent),transparent),radial-gradient(80% 50% at 0% 70%,color-mix(in srgb,var(--accent) 12%,transparent),transparent),var(--bg);background-attachment:fixed;min-height:100vh}
+main{padding:28px 20px}
+.brand{font:500 1.5rem 'Cormorant Garamond',Georgia,serif;margin-bottom:20px}
+.glass,.tag,details,#demo,dialog,nav{background:color-mix(in srgb,var(--card) 65%,transparent);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 34px #0003}
+.glass{border-radius:28px;padding:30px 20px}
+.glass h1{margin-bottom:8px}.glass p{margin:0}
+.tag{border-radius:20px;padding:8px 8px 14px}
+.pic{aspect-ratio:4/5;border-radius:14px}
+button.main{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));box-shadow:0 8px 22px #0003;font-weight:500}
+input:not([type=checkbox]):not([type=color]),select,textarea{border:1px solid color-mix(in srgb,var(--text) 15%,transparent);border-radius:99px;padding:12px 18px;background:color-mix(in srgb,var(--card) 55%,transparent)}
+textarea{border-radius:18px!important}
+details{border-radius:20px;padding:18px;margin-top:16px}
+dialog{background:color-mix(in srgb,var(--card) 94%,transparent)}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:440px;margin:auto;padding:8px;border-radius:26px;justify-content:space-around;gap:0}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;padding:6px 12px;border-radius:18px;text-decoration:none}
+nav button.on{opacity:1;text-decoration:none;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.glass>svg{width:64px;height:64px;color:var(--accent);margin-bottom:8px}
+#hi{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
 </style>
 </head>
 <body>
@@ -64,9 +86,13 @@ const CATS=['Top','Bottom','Dress','Outerwear','Shoes','Accessory'];
 const COL={black:'#1b1b1d',white:'#f7f7f5',gray:'#8d9096',navy:'#1f2a52',blue:'#3b76d6',green:'#3f7d53',red:'#c43a3a',pink:'#e58bab',yellow:'#e8c33f',orange:'#e07c34',purple:'#7b55b5',brown:'#7a5338',beige:'#d5c2a0'};
 const NEUTRAL=['black','white','gray','navy','beige','brown'];
 const PAIRS=['blue orange','blue brown','green brown','pink gray','pink navy','red navy','yellow navy','purple gray','red pink','blue green','yellow gray','orange green'];
-let S={name:'',items:[],outfits:[],themes:[],theme:['#f4f3ee','#fffefb','#1f2b24','#2f4a3a'],vibes:['Casual','Date','Going out','Class','Work','Gym','Formal'],pref:{love:[],avoid:[],neutral:false,noAcc:false,notes:''}};
+let S={name:'',items:[],outfits:[],themes:[],theme:['#14231c','#293b31','#eef1e8','#b9cca0'],vibes:['Casual','Date','Going out','Class','Work','Gym','Formal'],pref:{love:[],avoid:[],neutral:false,noAcc:false,notes:''}};
 const KINDS=['Jewelry','Watch','Bag','Hat','Belt','Sunglasses','Scarf','Other'];
+const PATTERNS=['Solid','Striped','Plaid','Floral','Graphic','Other pattern'];
+const patterned=i=>!!i.pattern&&i.pattern!=='Solid';
 const shown={};
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONS={Today:'M3 11l9-8 9 8M5 10v10h14V10',Wardrobe:'M10 6a2 2 0 1 1 2 2v2l9 6v2H3v-2l9-6',Outfits:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z',Profile:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-7 8-7s8 3 8 7'};
 let tab='Today',vibe='Casual',req='',cold=false,look=[],filter='All',draft=null,db;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -88,7 +114,7 @@ function theme(c){
 
 function card(i,act){
  const p=String(i.photo).startsWith('data:image/')?`<img src="${esc(i.photo)}" alt="">`:esc(i.cat);
- return `<div class="tag" ${act?`data-a="${act}" data-id="${esc(i.id)}" tabindex="0" role="button"`:''}><div class="pic" style="background:${COL[i.color]};color:${['white','beige','yellow','pink'].includes(i.color)?'#000':'#fff'}">${p}</div><b>${esc(i.name)}</b><small>${esc(i.color)} ${esc((i.cat==='Accessory'&&i.kind||i.cat).toLowerCase())}</small><small>${wornText(i)}</small></div>`;
+ return `<div class="tag" ${act?`data-a="${act}" data-id="${esc(i.id)}" tabindex="0" role="button"`:''}><div class="pic" style="background:${COL[i.color]};color:${['white','beige','yellow','pink'].includes(i.color)?'#000':'#fff'}">${p}</div><b>${esc(i.name)}</b><small>${esc(i.color)}${patterned(i)?' '+esc(i.pattern.toLowerCase()):''} ${esc((i.cat==='Accessory'&&i.kind||i.cat).toLowerCase())}</small><small>${wornText(i)}</small></div>`;
 }
 const btn=(a,id,t,c='')=>`<button class="${c}" data-a="${a}" data-id="${esc(id)}">${esc(t)}</button>`;
 const chips=(a,list,on)=>`<div class="row">${list.map(v=>btn(a,v,v,on(v)?'on':'')).join('')}</div>`;
@@ -113,7 +139,13 @@ function generate(){
  const pool=c=>{const all=S.items.filter(i=>i.cat===c),v=all.filter(i=>!i.vibes.length||i.vibes.includes(vibe));return v.length?v:all};
  const add=c=>{
   if(out.some(i=>i.cat===c))return;
-  const best=pool(c).map(i=>[score(i,out),i]).sort((a,b)=>b[0]-a[0])[0];
+  let list=pool(c);
+  if(out.some(patterned)){
+   const plain=list.filter(i=>!patterned(i));
+   const any=plain.length?plain:S.items.filter(i=>i.cat===c&&!patterned(i));
+   if(any.length)list=any;else if(!['Top','Bottom','Dress','Shoes'].includes(c))return;
+  }
+  const best=list.map(i=>[score(i,out),i]).sort((a,b)=>b[0]-a[0])[0];
   if(best)out.push(best[1]);
  };
  const separates=pool('Top').length&&pool('Bottom').length;
@@ -124,12 +156,12 @@ function generate(){
  if(!S.pref.noAcc){
   const have=out.filter(i=>i.cat==='Accessory').map(i=>i.kind||'Other'),best={};
   for(const i of pool('Accessory')){const k=i.kind||'Other',v=score(i,out);if(!have.includes(k)&&(!best[k]||v>best[k][0]))best[k]=[v,i]}
-  Object.values(best).sort((a,b)=>b[0]-a[0]).slice(0,2-Math.min(have.length,2)).forEach(x=>out.push(x[1]));
+  Object.values(best).sort((a,b)=>b[0]-a[0]).slice(0,2-Math.min(have.length,2)).forEach(x=>{if(!patterned(x[1])||!out.some(patterned))out.push(x[1])});
  }
  look=out.map(i=>i.id);
 }
 
-const PRE={d:['Sage','#f4f3ee','#fffefb','#1f2b24','#2f4a3a'],n:['Evergreen','#121a15','#1b261f','#ece8dc','#c2a878'],r:['Rosé','#f7eeec','#fffaf9','#43262b','#8c4a55']};
+const PRE={f:['Forest','#14231c','#293b31','#eef1e8','#b9cca0'],d:['Sage','#f4f3ee','#fffefb','#1f2b24','#2f4a3a'],n:['Evergreen','#121a15','#1b261f','#ece8dc','#c2a878'],r:['Rosé','#f7eeec','#fffaf9','#43262b','#8c4a55']};
 const themes=()=>[...Object.entries(PRE).map(([id,[name,...c]])=>({id,name,c})),...S.themes];
 const dots=(a,on)=>`<div class="dots">${Object.keys(COL).map(c=>`<button data-a="${a}" data-id="${c}" class="${on.includes(c)?'on':''}" style="background:${COL[c]}" aria-label="${c}" title="${c}" aria-pressed="${on.includes(c)}"></button>`).join('')}</div>`;
 const fold=(id,title,body)=>`<details data-d="${id}" ${shown[id]?'open':''}><summary>${title}</summary>${body}</details>`;
@@ -139,7 +171,7 @@ Today(){
  const h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  const old=[...S.items].sort((a,b)=>(a.worn||0)-(b.worn||0)).filter(i=>days(i)===null||days(i)>=14).slice(0,4);
  const l=look.map(item).filter(Boolean);
- return `<h1>${hi}${S.name?', '+esc(S.name):''}</h1>`+(!S.items.length?`<p>Your wardrobe is waiting for its first piece.</p>${btn('new','','Add an item','main')}`:
+ return `<div class="brand">Wardrobe</div><div class="glass">${icon(ICONS.Wardrobe)}<h1>${hi}${S.name?', '+esc(S.name):''}</h1><p>Dress with intention.</p></div><div style="margin-top:12px"></div>`+(!S.items.length?`<p>Your wardrobe is waiting for its first piece.</p>${btn('new','','Add an item','main')}`:
  `<label for="vb">The occasion</label><select id="vb">${options(S.vibes,vibe)}</select>
  <label for="req">Build around</label><select id="req"><option value="">Surprise me</option>${S.items.map(i=>`<option value="${esc(i.id)}" ${i.id===req?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
  <label><input type="checkbox" id="cold" ${cold?'checked':''}> It’s cold out</label>
@@ -172,8 +204,10 @@ Profile(){
 }};
 
 function render(){
+ $('#nav').hidden=!S.welcomed;
+ if(!S.welcomed){app.innerHTML=`<div id="hi" class="glass">${icon(ICONS.Wardrobe)}<h1 style="margin:0">Wardrobe</h1><p>Your style, thoughtfully put together.</p><input id="nm" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}"><button class="main" data-a="start">Get started</button></div>`;return}
  app.innerHTML=views[tab]();
- $('#nav').innerHTML=Object.keys(views).map(v=>btn('tab',v,v,v===tab?'on':'')).join('');
+ $('#nav').innerHTML=Object.keys(views).map(v=>`<button data-a="tab" data-id="${v}" class="${v===tab?'on':''}">${icon(ICONS[v])}${v}</button>`).join('');
 }
 function edit(i){
  draft=i?{...i,vibes:[...i.vibes]}:{id:uid(),name:'',cat:'Top',kind:'Jewelry',color:'black',vibes:[],photo:'',worn:0};
@@ -186,11 +220,12 @@ function form(){
  <label for="in">Name</label><input id="in" value="${esc(d.name)}" placeholder="e.g. Black denim jacket">
  <label for="ic">Type</label><select id="ic">${options(CATS,d.cat)}</select>
  <div id="kw" ${d.cat==='Accessory'?'':'hidden'}><label for="ik">Kind of accessory</label><select id="ik">${options(KINDS,d.kind||'Other')}</select></div>
+ <label for="ip">Pattern</label><select id="ip">${options(PATTERNS,d.pattern||'Solid')}</select>
  <label for="il">Main color</label><select id="il">${options(Object.keys(COL),d.color)}</select>
  <label>Good for (leave unticked for anything)</label><div class="row" style="margin-top:8px">${S.vibes.map(v=>`<label style="margin:0"><input type="checkbox" data-v="${esc(v)}" ${d.vibes.includes(v)?'checked':''}> ${esc(v)}</label>`).join('')}</div>
  <div class="row">${btn('saveItem','','Save to my wardrobe','main')}${btn('close','','Cancel')}${old?btn('around',d.id,'Style this')+btn('delItem',d.id,'Delete'):''}</div>`;
 }
-function keepFields(){if(dlg.open&&$('#in'))Object.assign(draft,{name:$('#in').value,cat:$('#ic').value,kind:$('#ik').value,vibes:[...dlg.querySelectorAll('[data-v]:checked')].map(x=>x.dataset.v),color:$('#il').value})}
+function keepFields(){if(dlg.open&&$('#in'))Object.assign(draft,{name:$('#in').value,cat:$('#ic').value,kind:$('#ik').value,vibes:[...dlg.querySelectorAll('[data-v]:checked')].map(x=>x.dataset.v),color:$('#il').value,pattern:$('#ip').value})}
 function guess(r,g,b){
  const dist=h=>{const n=parseInt(h.slice(1),16);return (r-(n>>16))**2+(g-(n>>8&255))**2+(b-(n&255))**2};
  return Object.keys(COL).sort((a,z)=>dist(COL[a])-dist(COL[z]))[0];
@@ -216,7 +251,7 @@ const wear=ids=>{ids.map(item).filter(Boolean).forEach(i=>i.worn=Date.now());sav
 const toggle=(a,v)=>a.includes(v)?a.splice(a.indexOf(v),1):a.push(v);
 
 const acts={
- tab:v=>{tab=v;scrollTo(0,0)},
+ tab:v=>{tab=v;scrollTo(0,0)},start:()=>{S.welcomed=true;save()},
  gen:generate,around:id=>{dlg.close();req=id;tab='Today';generate();scrollTo(0,0)},
  new:()=>edit(),edit:id=>edit(item(id)),shoot:()=>$('#cam').click(),pick:()=>$('#up').click(),
  close:()=>dlg.close(),
@@ -281,7 +316,12 @@ open.onerror=render;
 open.onsuccess=()=>{
  db=open.result;
  const g=db.transaction('s').objectStore('s').get('state');
- g.onsuccess=()=>{if(g.result){S={...S,...g.result};if(S.theme.join()==='#eef0f4,#ffffff,#171a2b,#3d3bd9')S.theme=['#f4f3ee','#fffefb','#1f2b24','#2f4a3a']}theme(S.theme);render()};
+ g.onsuccess=()=>{if(g.result){
+  S={...S,...g.result};
+  if(!S.look&&["#eef0f4,#ffffff,#171a2b,#3d3bd9","#f4f3ee,#fffefb,#1f2b24,#2f4a3a"].includes(S.theme.join()))S.theme=['#14231c','#293b31','#eef1e8','#b9cca0'];
+  if(S.items.length||S.name)S.welcomed=true;
+ }
+ S.look=2;theme(S.theme);render()};
 };
 </script>
 </body>
