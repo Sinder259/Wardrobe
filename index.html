@@ -357,7 +357,6 @@ document.addEventListener('change',e=>{
  if(t.id==='ic'){keepFields();form()}
  if(t.id==='ip')$('#np').hidden=t.value!=='__new';
  if(t.id==='th'&&t.value){S.theme=[...themes().find(x=>x.id===t.value).c];theme(S.theme);save();render()}
- if(t.dataset.c)render();
  if(t.dataset.p){S.pref[t.dataset.p]=t.checked;save()}
 });
 document.addEventListener('toggle',e=>{if(e.target.dataset.d)shown[e.target.dataset.d]=e.target.open},true);
