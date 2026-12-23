@@ -190,6 +190,29 @@ function seed(){if(!S.seeded){S.themes=[...builtIn(),...S.themes];S.seeded=true}
 const dots=(a,on)=>`<div class="dots">${Object.keys(COL).map(c=>`<button data-a="${a}" data-id="${c}" class="${on.includes(c)?'on':''}" style="background:${COL[c]}" aria-label="${c}" title="${c}" aria-pressed="${on.includes(c)}"></button>`).join('')}</div>`;
 const fold=(id,title,body)=>`<details data-d="${id}" ${shown[id]?'open':''}><summary>${title}</summary>${body}</details>`;
 
+function tips(ids,v){
+ const l=ids.map(item).filter(Boolean),has=(c,re)=>l.find(i=>(!c||i.cat===c)&&(!re||re.test((i.name+' '+(i.kind||'')).toLowerCase()))),t=[];
+ if(has('Top',/button|oxford|flannel|shirt/)&&!has('Top',/t-shirt|sweatshirt|tee/))t.push('Leave the top button or two open. Roll the sleeves to just below the elbow for a relaxed look.');
+ if(has('Top',/t-shirt|tee/))t.push('Try a front tuck: tuck in just the front of the tee and leave the back out.');
+ if(has('Top',/hoodie|sweatshirt/))t.push('Keep the hoodie untucked and balance it with a slimmer or straight bottom. A tee hem peeking out adds a layer.');
+ if(has('Top',/sweater|knit/))t.push('Push the sleeves up slightly. A collar or tee hem showing underneath adds depth.');
+ if(has('Top')&&has('Bottom')&&!t.length)t.push('Tuck the top in for a sharper shape, or leave it out if it ends around the hips.');
+ if(has('Bottom',/jeans|denim|chino|trouser|pants/))t.push('If the hem bunches at your shoes, cuff it once or twice.');
+ if(has('Bottom',/jeans|chino|trouser|slacks/)&&!has('Accessory',/belt/))t.push('A belt that matches your shoes finishes a tucked-in look.');
+ if(has('Dress'))t.push('Add shape with a belt at the waist, or layer an open jacket over it.');
+ if(has('Outerwear'))t.push('Wear the jacket open to show the layers, or closed if the outer piece is the statement.');
+ if(has('Shoes',/sneaker|trainer/))t.push('Show a little ankle or wear clean crew socks on purpose.');
+ if(has('Shoes',/boot/))t.push('Let slim pants stack just over the boot, or cuff wider ones to sit at the top.');
+ if(has('Accessory',/jewel|watch|necklace|ring|bracelet|earring/))t.push('Stick to one metal, gold or silver, so the accessories feel connected.');
+ if(l.some(patterned))t.push('Let the patterned piece be the focus and keep everything around it simple.');
+ t.push({Date:'Keep it neat: press or steam your clothes and add one thoughtful accessory.',Gym:'Comfort first: skip jewelry that could snag and pick pieces you can move in.',Formal:'Tuck in, button up and keep accessories minimal.',Work:'A tucked top and clean shoes make it look put together.'}[v]||'Check the mirror and remove anything that feels like too much.');
+ return t;
+}
+function help(ids,v){
+ dlg.innerHTML=`<h2 style="margin-top:0">How to style it</h2>${tips(ids,v).map(x=>`<p style="margin:0;padding:16px 0;border-top:1px solid var(--line);opacity:1">${x}</p>`).join('')}<div class="row">${btn('close','','Done','main')}</div>`;
+ dlg.showModal();
+}
+
 const views={
 Today(){
  const h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
@@ -200,7 +223,7 @@ Today(){
  <label for="req">Build around</label><select id="req"><option value="">Surprise me</option>${S.items.map(i=>`<option value="${esc(i.id)}" ${i.id===req?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
  <label><input type="checkbox" id="cold" ${cold?'checked':''}> It’s cold out</label>
  <div class="row">${btn('gen','',l.length?'Try another':'Choose my outfit','main')}</div>
- ${l.length?`<h2>Your outfit</h2><div class="grid">${l.map(i=>card(i)).join('')}</div><div class="row">${btn('keep','','Save to my wardrobe')}${btn('wore','','I’m wearing this')}</div>`:''}
+ ${l.length?`<h2>Your outfit</h2><div class="grid">${l.map(i=>card(i)).join('')}</div><div class="row">${btn('keep','','Save to my wardrobe')}${btn('wore','','I’m wearing this')}${btn('help','','Help me style')}</div>`:''}
  ${old.length?`<h2>Not worn lately</h2><p>Tap a piece to style it.</p><div class="grid">${old.map(i=>card(i,'around')).join('')}</div>`:''}`);
 },
 Wardrobe(){
@@ -212,7 +235,7 @@ Wardrobe(){
 Outfits(){
  const of=o=>o.vibe||S.vibes.find(v=>o.name.startsWith(v))||'';
  const list=S.outfits.filter(o=>outVibe==='All'||of(o)===outVibe);
- return `<h1>Saved outfits</h1><div class="seg">${['All',...S.vibes].map(v=>btn('outTab',v,v,v===outVibe?'on':'')).join('')}</div>`+(list.length?list.map(o=>`<h2>${esc(o.name)}</h2><div class="grid">${o.ids.map(item).filter(Boolean).map(i=>card(i)).join('')}</div><div class="row">${btn('woreSaved',o.id,'I’m wearing this','main')}${btn('delOutfit',o.id,'Delete','ghost')}</div>`).join(''):`<p style="margin-top:24px">No ${outVibe==='All'?'':esc(outVibe.toLowerCase())+' '}outfits saved yet.</p>`);
+ return `<h1>Saved outfits</h1><div class="seg">${['All',...S.vibes].map(v=>btn('outTab',v,v,v===outVibe?'on':'')).join('')}</div>`+(list.length?list.map(o=>`<h2>${esc(o.name)}</h2><div class="grid">${o.ids.map(item).filter(Boolean).map(i=>card(i)).join('')}</div><div class="row">${btn('woreSaved',o.id,'I’m wearing this','main')}${btn('helpSaved',o.id,'Help me style')}${btn('delOutfit',o.id,'Delete','ghost')}</div>`).join(''):`<p style="margin-top:24px">No ${outVibe==='All'?'':esc(outVibe.toLowerCase())+' '}outfits saved yet.</p>`);
 },
 Profile(){
  const p=S.pref,cur=themes().find(t=>t.c.join()===S.theme.join());
@@ -299,6 +322,7 @@ const acts={
  wore:()=>wear(look),woreSaved:id=>wear(S.outfits.find(o=>o.id===id).ids),
  delOutfit:async id=>{if(await ask('Delete this outfit?',{ok:'Delete'})){S.outfits=S.outfits.filter(o=>o.id!==id);save();render()}},
  outTab:v=>outVibe=v,
+ help:()=>help(look,vibe),helpSaved:id=>{const o=S.outfits.find(o=>o.id===id);help(o.ids,o.vibe)},
  saveTheme:()=>{
   const n=$('#tn').value.trim();if(!n)return note('Give your theme a name first.');
   const t=S.themes.find(t=>t.id===editing);
