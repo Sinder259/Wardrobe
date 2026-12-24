@@ -101,7 +101,6 @@ const KINDS=['Jewelry','Watch','Bag','Hat','Belt','Sunglasses','Scarf','Tie','Ot
 const PATTERNS=['Solid','Striped','Plaid','Floral','Graphic','Other pattern'];
 const patterned=i=>!!i.pattern&&i.pattern!=='Solid';
 const TYPES={"Top": ["T-shirt", "Tank top", "Crop top", "Blouse", "Dress shirt", "Button-up shirt", "Polo", "Long sleeve tee", "Sweater", "Cardigan", "Hoodie", "Sweatshirt", "Bodysuit"], "Bottom": ["Jeans", "Dress pants", "Chinos", "Sweatpants", "Leggings", "Cargo pants", "Shorts", "Mini skirt", "Midi skirt", "Maxi skirt"], "Dress": ["Short dress", "Midi dress", "Long dress", "Formal gown", "Jumpsuit", "Romper"], "Outerwear": ["Denim jacket", "Leather jacket", "Blazer", "Bomber", "Puffer", "Coat", "Trench coat", "Vest"], "Shoes": ["Sneakers", "Boots", "Heels", "Flats", "Sandals", "Loafers", "Dress shoes"], "Intimates": ["Bra", "Sports bra", "Strapless bra", "Bralette"]};
-const TIPS={"T-shirt": "Do a front tuck and give the sleeves a small roll.", "Tank top": "Wear it alone or under an open shirt or jacket.", "Crop top": "Pair with a high-waisted bottom for balance.", "Blouse": "Tuck it fully, then pull it out slightly so it drapes.", "Dress shirt": "Tuck it in fully and match your belt to your shoes. Button to the collar with a tie; otherwise leave one button open.", "Button-up shirt": "Roll the sleeves and leave the top buttons open, or wear it unbuttoned over a tee or tank.", "Polo": "Leave one button open. Tuck it in for a sharper look.", "Long sleeve tee": "Push the sleeves to mid-forearm, or layer a short sleeve tee over it.", "Sweater": "Try a front tuck, or let a shirt collar and hem show underneath.", "Cardigan": "Fasten the middle buttons, or leave it open over a fitted top.", "Hoodie": "Leave it untucked and keep the bottom half slimmer or straight.", "Sweatshirt": "Let a tee hem peek out below for a layered look.", "Bodysuit": "It stays smooth on its own, so show off the waistline of your bottoms.", "Jeans": "Cuff the hem once or twice if it bunches at the shoe.", "Dress pants": "Wear them with a tucked top and a belt. The hem should just touch the shoe.", "Chinos": "A small cuff and a tucked top look relaxed but neat.", "Sweatpants": "Balance them with a fitted or cropped top and clean sneakers.", "Leggings": "Pair with a longer or oversized top, or a matching sports set.", "Cargo pants": "Keep the top fitted so the pockets stand out.", "Shorts": "Front tuck the top. A hem a little above the knee suits most looks.", "Mini skirt": "Balance it with a looser top, or add tights when it is cold.", "Midi skirt": "Tuck in the top to define your waist.", "Maxi skirt": "Use a fitted or cropped top, or knot a tee at the waist.", "Short dress": "Layer a jacket over it. Sneakers make it casual and heels dress it up.", "Midi dress": "Define the waist with a belt and choose shoes that show the ankle.", "Long dress": "Add a waist belt or a cropped jacket so the length does not swallow you.", "Formal gown": "Keep accessories elegant: one statement piece and a small bag.", "Jumpsuit": "Cinch the waist and roll the sleeves or cuffs.", "Romper": "Add an open shirt or light jacket and sandals.", "Denim jacket": "Roll the cuffs and leave it open.", "Leather jacket": "Leave it open over something simple.", "Blazer": "Push up the sleeves for casual; fasten only the top or middle button for formal.", "Bomber": "Zip it halfway over a tee.", "Puffer": "Balance the volume with slim bottoms.", "Coat": "Leave it open to lengthen your outline, or belt it closed.", "Trench coat": "Tie the belt in a loose knot instead of buckling it.", "Vest": "Layer it over a sleeved top.", "Sneakers": "Keep them clean. Crew socks or no-show socks both work if chosen on purpose.", "Boots": "Stack slim pants over them, or cuff wide ones at the top.", "Heels": "A cropped or ankle-length hem shows them off.", "Flats": "Show a bit of ankle so the look stays light.", "Sandals": "Best with cuffed pants, shorts or dresses.", "Loafers": "Try no-show socks and cropped pants.", "Dress shoes": "Match them to your belt and wear long dark socks.", "Bra": "A shade close to your skin tone disappears best under light tops.", "Sports bra": "Choose high support for running and lighter support for lifting or walking.", "Strapless bra": "Use it with off-shoulder and strapless pieces; a snug band keeps it up.", "Bralette": "Let a lace edge show under a blazer or open shirt if you like."};
 const sub=i=>(i.cat==='Accessory'?i.kind:i.type)||'';
 const shown={};
 const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -195,20 +194,6 @@ function seed(){if(!S.seeded){S.themes=[...builtIn(),...S.themes];S.seeded=true}
 const dots=(a,on)=>`<div class="dots">${Object.keys(COL).map(c=>`<button data-a="${a}" data-id="${c}" class="${on.includes(c)?'on':''}" style="background:${COL[c]}" aria-label="${c}" title="${c}" aria-pressed="${on.includes(c)}"></button>`).join('')}</div>`;
 const fold=(id,title,body)=>`<details data-d="${id}" ${shown[id]?'open':''}><summary>${title}</summary>${body}</details>`;
 
-function tips(ids,v){
- const l=ids.map(item).filter(Boolean),t=[];
- const extra={Jewelry:'Stick to one metal, gold or silver.',Watch:'Match its metal to your other jewelry.',Bag:'Match the bag to your shoes or keep it neutral.',Hat:'Keep other accessories simple near your face.',Belt:'Match it to your shoes.',Sunglasses:'Put them on last as the finishing touch.',Scarf:'Drape it loosely, or knot it for more polish.',Tie:'The tip should reach your belt buckle.'};
- l.forEach(i=>{const x=TIPS[sub(i)]||extra[sub(i)];if(x)t.push('<b>'+esc(i.name)+'</b><br>'+x)});
- if(l.some(i=>!sub(i)&&i.cat!=='Accessory'))t.push('Set a clothing type on your items (tap one in your wardrobe) for more specific tips.');
- if(l.some(patterned))t.push('Let the patterned piece be the focus and keep the rest simple.');
- t.push({Date:'Press your clothes and add one thoughtful accessory.',Gym:'Comfort first: skip jewelry that could snag.',Formal:'Tuck in, button up and keep accessories minimal.',Work:'A tucked top and clean shoes look put together.'}[v]||'Check the mirror and remove anything that feels like too much.');
- return t;
-}
-function help(ids,v){
- dlg.innerHTML=`<h2 style="margin-top:0">How to style it</h2>${tips(ids,v).map(x=>`<p style="margin:0;padding:16px 0;border-top:1px solid var(--line);opacity:1">${x}</p>`).join('')}<div class="row">${btn('close','','Done','main')}</div>`;
- dlg.showModal();
-}
-
 const views={
 Today(){
  const h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
@@ -219,7 +204,7 @@ Today(){
  <label for="req">Build around</label><select id="req"><option value="">Surprise me</option>${S.items.map(i=>`<option value="${esc(i.id)}" ${i.id===req?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
  <label><input type="checkbox" id="cold" ${cold?'checked':''}> It’s cold out</label>
  <div class="row">${btn('gen','',l.length?'Try another':'Choose my outfit','main')}</div>
- ${l.length?`<h2>Your outfit</h2><div class="grid">${l.map(i=>card(i)).join('')}</div><div class="row">${btn('keep','','Save to my wardrobe')}${btn('wore','','I’m wearing this')}${btn('help','','Help me style')}</div>`:''}
+ ${l.length?`<h2>Your outfit</h2><div class="grid">${l.map(i=>card(i)).join('')}</div><div class="row">${btn('keep','','Save to my wardrobe')}${btn('wore','','I’m wearing this')}</div>`:''}
  ${old.length?`<h2>Not worn lately</h2><p>Tap a piece to style it.</p><div class="grid">${old.map(i=>card(i,'around')).join('')}</div>`:''}`);
 },
 Wardrobe(){
@@ -231,7 +216,7 @@ Wardrobe(){
 Outfits(){
  const of=o=>o.vibe||S.vibes.find(v=>o.name.startsWith(v))||'';
  const list=S.outfits.filter(o=>outVibe==='All'||of(o)===outVibe);
- return `<h1>Saved outfits</h1><div class="seg">${['All',...S.vibes].map(v=>btn('outTab',v,v,v===outVibe?'on':'')).join('')}</div>`+(list.length?list.map(o=>`<h2>${esc(o.name)}</h2><div class="grid">${o.ids.map(item).filter(Boolean).map(i=>card(i)).join('')}</div><div class="row">${btn('woreSaved',o.id,'I’m wearing this','main')}${btn('helpSaved',o.id,'Help me style')}${btn('delOutfit',o.id,'Delete','ghost')}</div>`).join(''):`<p style="margin-top:24px">No ${outVibe==='All'?'':esc(outVibe.toLowerCase())+' '}outfits saved yet.</p>`);
+ return `<h1>Saved outfits</h1><div class="seg">${['All',...S.vibes].map(v=>btn('outTab',v,v,v===outVibe?'on':'')).join('')}</div>`+(list.length?list.map(o=>`<h2>${esc(o.name)}</h2><div class="grid">${o.ids.map(item).filter(Boolean).map(i=>card(i)).join('')}</div><div class="row">${btn('woreSaved',o.id,'I’m wearing this','main')}${btn('delOutfit',o.id,'Delete','ghost')}</div>`).join(''):`<p style="margin-top:24px">No ${outVibe==='All'?'':esc(outVibe.toLowerCase())+' '}outfits saved yet.</p>`);
 },
 Profile(){
  const p=S.pref,cur=themes().find(t=>t.c.join()===S.theme.join());
@@ -243,7 +228,7 @@ Profile(){
  <label for="nv">New occasion</label><input id="nv" placeholder="e.g. Concert">${btn('addVibe','','Add occasion')}`)+
  fold('look','Appearance',`${themes().map(t=>`<div class="row" style="margin-top:10px;gap:14px;justify-content:space-between">${btn('useTheme',t.id,t.name,t===cur?'main':'ghost')}<span>${btn('editTheme',t.id,'Edit')} &nbsp; ${btn('delTheme',t.id,'Delete')}</span></div>`).join('')}
  ${builtIn().some(b=>!themes().some(t=>t.id===b.id))?`<div class="row">${btn('restoreThemes','','Restore built-in themes')}</div>`:''}
- <h2>${editing?'Edit theme':'New theme'}</h2><div id="demo"><button class="main">Choose my outfit</button></div>
+ <h2 id="editor">${editing?'Editing “'+esc(tname)+'”':'New theme'}</h2><div id="demo"><button class="main">Choose my outfit</button></div>
  <div class="grid">${['Background','Cards','Text','Accent'].map((n,i)=>`<label>${n}<input type="color" data-c="${i}" value="${esc(S.theme[i])}"></label>`).join('')}</div>
  <label for="tn">Theme name</label><input id="tn" placeholder="e.g. Midnight" value="${esc(tname)}"><div class="row">${btn('saveTheme','',editing?'Update theme':'Save theme','main')}${editing?btn('cancelTheme','','Cancel','ghost'):''}</div>`)+
  fold('data','Backup',`<p>Your wardrobe lives only in this browser.</p><div class="row">${btn('export','','Download backup')}${btn('import','','Restore backup')}</div>`);
@@ -318,7 +303,6 @@ const acts={
  wore:()=>wear(look),woreSaved:id=>wear(S.outfits.find(o=>o.id===id).ids),
  delOutfit:async id=>{if(await ask('Delete this outfit?',{ok:'Delete'})){S.outfits=S.outfits.filter(o=>o.id!==id);save();render()}},
  outTab:v=>outVibe=v,
- help:()=>help(look,vibe),helpSaved:id=>{const o=S.outfits.find(o=>o.id===id);help(o.ids,o.vibe)},
  saveTheme:()=>{
   const n=$('#tn').value.trim();if(!n)return note('Give your theme a name first.');
   const t=S.themes.find(t=>t.id===editing);
@@ -326,7 +310,7 @@ const acts={
   editing='';tname='';save();
  },
  useTheme:id=>{editing='';tname='';S.theme=[...S.themes.find(t=>t.id===id).c];theme(S.theme);save()},
- editTheme:id=>{const t=S.themes.find(t=>t.id===id);if(!editing)before=[...S.theme];editing=id;tname=t.name;S.theme=[...t.c];theme(S.theme);save()},
+ editTheme:id=>{const t=S.themes.find(t=>t.id===id);if(!editing)before=[...S.theme];editing=id;tname=t.name;S.theme=[...t.c];theme(S.theme);save();setTimeout(()=>$('#editor')?.scrollIntoView({behavior:'smooth'}))},
  cancelTheme:()=>{editing='';tname='';S.theme=before;theme(S.theme);save()},
  delTheme:async id=>{const t=S.themes.find(t=>t.id===id);if(await ask('Delete “'+t.name+'”?',{ok:'Delete'})){S.themes=S.themes.filter(x=>x.id!==id);if(editing===id){editing='';tname=''}save();render()}},
  restoreThemes:()=>{S.themes.push(...builtIn().filter(b=>!S.themes.some(t=>t.id===b.id)));save()},
